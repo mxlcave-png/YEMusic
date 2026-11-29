@@ -185,6 +185,7 @@
         if (window.initLecteur) window.initLecteur(null);
     }
 
+    // phase de capture : on passe avant transition.js, qui recharge la page entière
     document.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const a = e.target.closest ? e.target.closest('a[href]') : null;
@@ -195,8 +196,9 @@
         if (PAGES_EXCLUES.includes(nom)) return;
         if (url.pathname === location.pathname && url.search === location.search) return;
         e.preventDefault();
+        e.stopPropagation();
         naviguer(url.href, true);
-    });
+    }, true);
 
     window.addEventListener('popstate', () => naviguer(location.href, false));
 

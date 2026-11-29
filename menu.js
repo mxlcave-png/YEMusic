@@ -135,15 +135,23 @@
         lecteurSpotify.before(avis);
     }
 
-    // message d'accueil pour Firefox et Zen
+    // message pour Firefox et Zen : couche au-dessus du site, hors de la mise en page
     const accueil = document.querySelector('main.accueil');
     if (accueil && /Firefox/i.test(navigator.userAgent) && !document.querySelector('.avis-accueil')) {
         const bandeau = document.createElement('div');
         bandeau.className = 'avis-navigateur avis-accueil';
-        bandeau.textContent = 'Pour écouter les titres en entier, ouvrez ce site dans Chrome ou Edge. ' +
+        const texte = document.createElement('p');
+        texte.textContent = 'Pour écouter les titres en entier, ouvrez ce site dans Chrome ou Edge. ' +
             'Sur Firefox et Zen, la lecture s\'arrête après quelques secondes. ' +
             'Vous pouvez quand même naviguer ici sans problème.';
-        accueil.prepend(bandeau);
+        const fermer = document.createElement('button');
+        fermer.type = 'button';
+        fermer.className = 'avis-fermer';
+        fermer.setAttribute('aria-label', 'Fermer le message');
+        fermer.innerHTML = '&times;';
+        fermer.addEventListener('click', () => bandeau.remove());
+        bandeau.append(texte, fermer);
+        document.body.append(bandeau);
     }
 
     window.YEReglages = { appliquer };

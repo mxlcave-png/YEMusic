@@ -771,7 +771,8 @@ header {
     height: 80px !important;
 }
 
-/* message pour Firefox / Zen sur les pages avec le lecteur Spotify */
+
+/* message pour Firefox / Zen : couche fixe au-dessus du site, bouton pour fermer */
 .avis-navigateur {
     background: var(--yem-carte);
     border-left: 3px solid var(--yem-accent);
@@ -780,4 +781,33 @@ header {
     margin: 0 0 16px;
     color: var(--yem-texte);
     font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.avis-accueil {
+    position: fixed;
+    top: 16px;
+    left: calc(var(--yem-side) + 24px);
+    right: 24px;
+    z-index: 80;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.avis-accueil p { margin: 0; color: var(--yem-texte); flex: 1; line-height: 1.5; }
+.avis-fermer {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: var(--yem-carte-haut);
+    color: var(--yem-texte);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.avis-fermer:hover { background: var(--yem-accent); color: #fff; }
+@media (max-width: 900px) {
+    .avis-accueil { left: 16px; right: 16px; top: 140px; }
 }

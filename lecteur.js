@@ -113,9 +113,12 @@
         if (barreLiee || !$('lp-play')) return;
         barreLiee = true;
         $('lp-play').addEventListener('click', () => {
-            if (etat.courant === -1) {
-                if (etat.file.length) lancer(etat.aleatoire ? auHasard() : 0);
-            } else if (controller) {
+            if (!controller) return;
+            // rien de choisi sur cette page : on reprend le titre en cours,
+            // ou on lance le premier titre de la liste si elle existe
+            if (etat.courant === -1 && etat.file.length) {
+                lancer(etat.aleatoire ? auHasard() : 0);
+            } else {
                 controller.togglePlay();
             }
         });

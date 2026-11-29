@@ -182,6 +182,7 @@
         mettreActif();
         appliquer();
         await relancerScripts(doc);
+        if (window.initLecteur) window.initLecteur(null);
     }
 
     document.addEventListener('click', (e) => {

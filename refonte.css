@@ -828,3 +828,27 @@ header {
     .avis-carte { padding: 26px 22px; }
     .avis-carte h2 { font-size: 22px; }
 }
+
+/* lecteur partagé : cadre Spotify fixe, au-dessus de la barre, toujours présent */
+#spotify-partage {
+    position: fixed;
+    right: 16px;
+    bottom: 100px;
+    width: 300px;
+    height: 80px;
+    z-index: 65;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--yem-ombre);
+}
+#spotify-partage iframe {
+    width: 300px !important;
+    height: 80px !important;
+    border: 0;
+}
+/* l'ancien emplacement du cadre dans les pages n'est plus utilisé */
+.lecteur { display: none !important; }
+@media (max-width: 900px) {
+    #spotify-partage { right: 8px; bottom: 150px; width: calc(100% - 16px); }
+    #spotify-partage iframe { width: 100% !important; }
+}

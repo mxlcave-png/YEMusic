@@ -187,6 +187,12 @@ window.onSpotifyIframeApiReady = (IFrameAPI) => {
         // mise à jour de ton interface quand Spotify joue
         controller.addListener('playback_update', (e) => {
             const { position, duration, isPaused } = e.data;
+            // diagnostic : affiche dans la console chaque passage en lecture ou en pause
+            if (window.dernierEtatPause !== isPaused) {
+                window.dernierEtatPause = isPaused;
+                console.log('[diagnostic] ' + (isPaused ? 'PAUSE' : 'LECTURE') + ' à ' + Math.round(position / 1000) + ' s');
+                if (isPaused) console.trace('[diagnostic] pause détectée ici');
+            }
             btnPlay.innerHTML = isPaused ? '&#9654;' : '&#10074;&#10074;';
 
             // on ignore les infos reçues juste après un changement de titre (anciennes valeurs)

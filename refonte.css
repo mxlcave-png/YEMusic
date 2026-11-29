@@ -770,3 +770,14 @@ header {
 .lecteur iframe {
     height: 80px !important;
 }
+
+/* message pour Firefox / Zen sur les pages avec le lecteur Spotify */
+.avis-navigateur {
+    background: var(--yem-carte);
+    border-left: 3px solid var(--yem-accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 0 0 16px;
+    color: var(--yem-texte);
+    font-size: 14px;
+}

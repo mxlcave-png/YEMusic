@@ -125,6 +125,27 @@
         lecteur.hidden = r.lecteur === false;
     }
 
+    // message pour Firefox (et Zen) sur les pages qui ont le lecteur Spotify
+    const lecteurSpotify = document.querySelector('.lecteur');
+    if (lecteurSpotify && /Firefox/i.test(navigator.userAgent) && !document.querySelector('.avis-navigateur')) {
+        const avis = document.createElement('p');
+        avis.className = 'avis-navigateur';
+        avis.textContent = 'Pour écouter les titres en entier, ouvre cette page dans Chrome ou Edge. ' +
+            'Sur Firefox et Zen, la lecture peut s\'arrêter après quelques secondes.';
+        lecteurSpotify.before(avis);
+    }
+
+    // message d'accueil pour Firefox et Zen
+    const accueil = document.querySelector('main.accueil');
+    if (accueil && /Firefox/i.test(navigator.userAgent) && !document.querySelector('.avis-accueil')) {
+        const bandeau = document.createElement('div');
+        bandeau.className = 'avis-navigateur avis-accueil';
+        bandeau.textContent = 'Pour écouter les titres en entier, ouvrez ce site dans Chrome ou Edge. ' +
+            'Sur Firefox et Zen, la lecture s\'arrête après quelques secondes. ' +
+            'Vous pouvez quand même naviguer ici sans problème.';
+        accueil.prepend(bandeau);
+    }
+
     window.YEReglages = { appliquer };
     appliquer();
 })();

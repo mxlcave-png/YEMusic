@@ -159,6 +159,27 @@
         });
     }
 
+    // le style de la nouvelle page doit suivre : feuilles manquantes ajoutées, styles de page remplacés
+    function synchroniserStyles(doc) {
+        document.querySelectorAll('style[data-spa]').forEach((s) => s.remove());
+        doc.querySelectorAll('head style').forEach((s) => {
+            const n = document.createElement('style');
+            n.dataset.spa = '1';
+            n.textContent = s.textContent;
+            document.head.append(n);
+        });
+        const presentes = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.getAttribute('href'));
+        doc.querySelectorAll('head link[rel="stylesheet"]').forEach((l) => {
+            const href = l.getAttribute('href');
+            if (presentes.indexOf(href) !== -1) return;
+            presentes.push(href);
+            const n = document.createElement('link');
+            n.rel = 'stylesheet';
+            n.href = href;
+            document.head.append(n);
+        });
+    }
+
     async function naviguer(url, pousser) {
         let html;
         try {
@@ -170,6 +191,7 @@
             return;
         }
         const doc = new DOMParser().parseFromString(html, 'text/html');
+        synchroniserStyles(doc);
         const nouvelle = doc.querySelector('main');
         const ancienne = document.querySelector('main');
         if (!nouvelle || !ancienne) { location.href = url; return; }

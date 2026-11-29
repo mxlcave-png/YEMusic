@@ -135,23 +135,30 @@
         lecteurSpotify.before(avis);
     }
 
-    // message pour Firefox et Zen : couche au-dessus du site, hors de la mise en page
+    // message pour Firefox et Zen : grande fenêtre au centre de l'accueil
     const accueil = document.querySelector('main.accueil');
-    if (accueil && /Firefox/i.test(navigator.userAgent) && !document.querySelector('.avis-accueil')) {
-        const bandeau = document.createElement('div');
-        bandeau.className = 'avis-navigateur avis-accueil';
-        const texte = document.createElement('p');
-        texte.textContent = 'Pour écouter les titres en entier, ouvrez ce site dans Chrome ou Edge. ' +
-            'Sur Firefox et Zen, la lecture s\'arrête après quelques secondes. ' +
-            'Vous pouvez quand même naviguer ici sans problème.';
-        const fermer = document.createElement('button');
-        fermer.type = 'button';
-        fermer.className = 'avis-fermer';
-        fermer.setAttribute('aria-label', 'Fermer le message');
-        fermer.innerHTML = '&times;';
-        fermer.addEventListener('click', () => bandeau.remove());
-        bandeau.append(texte, fermer);
-        document.body.append(bandeau);
+    if (accueil && /Firefox/i.test(navigator.userAgent)) {
+        const fond = document.createElement('div');
+        fond.className = 'avis-fond';
+        fond.innerHTML =
+            '<div class="avis-carte" role="dialog" aria-modal="true" aria-labelledby="avis-titre">' +
+                '<p class="avis-icone" aria-hidden="true">&#9836;</p>' +
+                '<h2 id="avis-titre">Écouter les titres en entier</h2>' +
+                '<p>Pour écouter les titres en entier, ouvrez ce site dans <strong>Chrome</strong> ou <strong>Edge</strong>.</p>' +
+                '<p class="avis-petit">Sur Firefox et Zen, la lecture s\'arrête après quelques secondes. ' +
+                'Vous pouvez quand même naviguer ici sans problème.</p>' +
+                '<button type="button" class="bouton-rouge avis-ok">J\'ai compris</button>' +
+            '</div>';
+        const fermer = () => {
+            fond.remove();
+            document.removeEventListener('keydown', surTouche);
+        };
+        const surTouche = (e) => { if (e.key === 'Escape') fermer(); };
+        fond.querySelector('.avis-ok').addEventListener('click', fermer);
+        fond.addEventListener('click', (e) => { if (e.target === fond) fermer(); });
+        document.addEventListener('keydown', surTouche);
+        document.body.append(fond);
+        fond.querySelector('.avis-ok').focus();
     }
 
     window.YEReglages = { appliquer };

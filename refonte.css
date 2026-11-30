@@ -864,12 +864,35 @@ header {
 }
 
 
-/* petit lecteur Spotify masqué par découpage : il reste chargé (la musique continue),
-   mais ne se voit plus à travers la barre et le menu transparents. Il s'affiche au survol. */
+
+
+/* lecteur Spotify en bas de la page, dans le flux, sur fond opaque : rien ne transparaît */
 #spotify-partage {
-    clip-path: inset(50%);
-    transition: clip-path 0.2s ease;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    z-index: auto !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    pointer-events: auto !important;
+    width: auto !important;
+    height: 80px !important;
+    max-width: 640px;
+    margin: 40px 36px 130px calc(var(--yem-side) + 36px);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--yem-carte);
+    box-shadow: var(--yem-ombre);
 }
-#spotify-partage:hover {
-    clip-path: inset(0);
+#spotify-partage iframe {
+    width: 100% !important;
+    height: 80px !important;
+    border: 0;
+}
+@media (max-width: 900px) {
+    #spotify-partage {
+        margin: 24px 16px 130px 16px;
+    }
 }

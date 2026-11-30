@@ -863,11 +863,13 @@ header {
     color: var(--yem-accent-clair) !important;
 }
 
-/* petit lecteur Spotify presque invisible : il reste chargé (la musique continue), et s'affiche au survol */
+
+/* petit lecteur Spotify masqué par découpage : il reste chargé (la musique continue),
+   mais ne se voit plus à travers la barre et le menu transparents. Il s'affiche au survol. */
 #spotify-partage {
-    opacity: 0.08;
-    transition: opacity 0.2s ease;
+    clip-path: inset(50%);
+    transition: clip-path 0.2s ease;
 }
 #spotify-partage:hover {
-    opacity: 1;
+    clip-path: inset(0);
 }

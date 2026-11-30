@@ -896,3 +896,21 @@ header {
         margin: 24px 16px 130px 16px;
     }
 }
+
+/* pied de page : seulement le lecteur Spotify, sur fond uni */
+footer.footer-lecteur {
+    display: block !important;
+    margin-left: var(--yem-side);
+    padding: 28px 36px calc(var(--yem-player) + 28px);
+    background: var(--yem-fond) !important;
+    border-top: 1px solid var(--yem-bordure);
+}
+footer.footer-lecteur #spotify-partage {
+    position: relative !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+}
+@media (max-width: 900px) {
+    footer.footer-lecteur { margin-left: 0; padding-left: 16px; padding-right: 16px; }
+}

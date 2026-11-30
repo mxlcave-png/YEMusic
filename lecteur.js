@@ -168,9 +168,12 @@
 
     // cadre Spotify : créé une seule fois, en dehors de la page
     if (!$('spotify-partage')) {
+        const pied = document.createElement('footer');
+        pied.className = 'footer-lecteur';
         const cadre = document.createElement('div');
         cadre.id = 'spotify-partage';
-        document.body.append(cadre);
+        pied.append(cadre);
+        document.body.append(pied);
     }
 
     window.onSpotifyIframeApiReady = (IFrameAPI) => {

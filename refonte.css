@@ -862,3 +862,12 @@ header {
     border-color: rgba(232, 50, 63, 0.6) !important;
     color: var(--yem-accent-clair) !important;
 }
+
+/* petit lecteur Spotify presque invisible : il reste chargé (la musique continue), et s'affiche au survol */
+#spotify-partage {
+    opacity: 0.08;
+    transition: opacity 0.2s ease;
+}
+#spotify-partage:hover {
+    opacity: 1;
+}

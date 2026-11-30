@@ -1,18 +1,16 @@
 (function () {
     const CLE = 'yemusic_reglages';
-    const PAGES_EXCLUES = ['parametres.html', 'compte.html'];
-    const SCRIPTS_FIXES = ['menu.js', 'lecteur.js', 'pochettes.js', 'transition.js', 'compte.js'];
 
     function lire() {
         try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; }
     }
 
-    // logo
+    // logo du menu
     document.querySelectorAll('header img.logo').forEach((img) => {
         img.src = 'images/logo rond.png';
     });
 
-    // icônes SVG de la barre
+    // icônes SVG de la barre de lecture
     const att = 'width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"';
     const LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     const TAILLE_LECTURE = 'style="width:28px;height:28px;flex:none" ';
@@ -43,6 +41,11 @@
         return entete + corps + ondes + '</svg>';
     }
 
+    // la barre n'existe que sur les pages album, favoris et playlists
+    const PAGE_AVEC_LECTEUR = !!document.getElementById('tracklist') ||
+        /(favoris|playlists)\.html$/.test(location.pathname) ||
+        !!document.querySelector('.lecteur-perso');
+
     const MODELE_LECTEUR =
         '<div class="lp-infos">' +
             '<img id="lp-pochette" src="images/logo rond.png" alt="">' +
@@ -68,9 +71,7 @@
         '<button id="lp-repeat" aria-label="Répétition"></button>' +
         '<button id="lp-ouvrir" aria-label="Ouvrir le lecteur détaillé"></button>';
 
-    // une seule barre, en dehors du contenu : celles des pages sont retirées
-    function assurerBarre() {
-        document.querySelectorAll('main .lecteur-perso, main .lecteur').forEach((e) => e.remove());
+    function preparerBarre() {
         let lecteur = document.querySelector('.lecteur-perso');
         if (!lecteur) {
             lecteur = document.createElement('div');
@@ -83,11 +84,6 @@
             droite.className = 'lp-droite';
             droite.innerHTML = MODELE_DROITE;
             lecteur.append(droite);
-            const curseur = document.getElementById('lp-volume');
-            const vol = lecteur.querySelector('.lp-vol-icone');
-            const majVolume = () => { vol.innerHTML = volumeIcone(Number(curseur.value)); };
-            curseur.addEventListener('input', majVolume);
-            majVolume();
         }
         const fixer = (id, svg) => { const b = document.getElementById(id); if (b) b.innerHTML = svg; };
         fixer('lp-prev', ICONES.prev);
@@ -100,26 +96,24 @@
             play.dataset.etat = 'play';
             play.innerHTML = ICONES.play;
         }
+        const curseur = document.getElementById('lp-volume');
+        const vol = lecteur.querySelector('.lp-vol-icone');
+        if (curseur && vol && !curseur.dataset.lie) {
+            curseur.dataset.lie = '1';
+            const majVolume = () => { vol.innerHTML = volumeIcone(Number(curseur.value)); };
+            curseur.addEventListener('input', majVolume);
+            majVolume();
+        }
         return lecteur;
     }
 
     // entrée active du menu
-    function mettreActif() {
-        const page = location.pathname.split('/').pop() || 'index2.html';
-        document.querySelectorAll('header nav a').forEach((a) => {
-            a.classList.toggle('actif', a.getAttribute('href') === page);
-        });
-    }
+    const page = location.pathname.split('/').pop() || 'index2.html';
+    document.querySelectorAll('header nav a').forEach((a) => {
+        a.classList.toggle('actif', a.getAttribute('href') === page);
+    });
 
-    // charge le lecteur partagé si la page ne l'a pas, puis lie la barre
-    function demarrerLecteur() {
-        if (window.initLecteur) { window.initLecteur(null); return; }
-        const s = document.createElement('script');
-        s.src = 'lecteur.js';
-        s.onload = () => { if (window.initLecteur) window.initLecteur(null); };
-        document.body.append(s);
-    }
-
+    // réglages : taille du texte et affichage de la barre
     function appliquer() {
         const r = lire();
         document.documentElement.style.fontSize = r.taille === 'grand' ? '18px' : '';
@@ -127,112 +121,15 @@
         if (lecteur) lecteur.hidden = r.lecteur === false;
     }
 
-    // ----- navigation sans rechargement : le lecteur Spotify continue -----
-    function nomDe(src) { return (src || '').split('/').pop().split('?')[0]; }
-
-    function chargerScript(src) {
-        return new Promise((ok) => {
-            const s = document.createElement('script');
-            s.src = src;
-            s.onload = ok;
-            s.onerror = ok;
-            document.body.append(s);
-        });
-    }
-
-    async function relancerScripts(doc) {
-        const dejaCharges = new Set(Array.from(document.querySelectorAll('script[src]')).map((s) => nomDe(s.getAttribute('src'))));
-        for (const s of doc.querySelectorAll('script[src]')) {
-            const src = s.getAttribute('src');
-            const nom = nomDe(src);
-            if (dejaCharges.has(nom) || SCRIPTS_FIXES.includes(nom) || src.indexOf('iframe-api') !== -1) continue;
-            dejaCharges.add(nom);
-            await chargerScript(src);
-        }
-        doc.querySelectorAll('script:not([src])').forEach((s) => {
-            if (s.textContent.indexOf('iframe-api') !== -1) return;
-            const n = document.createElement('script');
-            // chaque script tourne dans sa propre zone : pas de conflit de variables entre pages
-            n.textContent = '(function () {\n' + s.textContent + '\n})();';
-            document.body.append(n);
-            n.remove();
-        });
-    }
-
-    // le style de la nouvelle page doit suivre : feuilles manquantes ajoutées, styles de page remplacés
-    function synchroniserStyles(doc) {
-        document.querySelectorAll('style[data-spa]').forEach((s) => s.remove());
-        doc.querySelectorAll('head style').forEach((s) => {
-            const n = document.createElement('style');
-            n.dataset.spa = '1';
-            n.textContent = s.textContent;
-            document.head.append(n);
-        });
-        const presentes = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.getAttribute('href'));
-        doc.querySelectorAll('head link[rel="stylesheet"]').forEach((l) => {
-            const href = l.getAttribute('href');
-            if (presentes.indexOf(href) !== -1) return;
-            presentes.push(href);
-            const n = document.createElement('link');
-            n.rel = 'stylesheet';
-            n.href = href;
-            document.head.append(n);
-        });
-    }
-
-    async function naviguer(url, pousser) {
-        let html;
-        try {
-            const r = await fetch(url);
-            if (!r.ok) throw new Error('page introuvable');
-            html = await r.text();
-        } catch (e) {
-            location.href = url;
-            return;
-        }
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        synchroniserStyles(doc);
-        const nouvelle = doc.querySelector('main');
-        const ancienne = document.querySelector('main');
-        if (!nouvelle || !ancienne) { location.href = url; return; }
-
-        ancienne.replaceWith(document.importNode(nouvelle, true));
-        document.title = doc.title;
-        if (pousser) history.pushState({}, '', url);
-        window.scrollTo(0, 0);
-        assurerBarre();
-        mettreActif();
+    if (PAGE_AVEC_LECTEUR) {
+        preparerBarre();
         appliquer();
-        await relancerScripts(doc);
+        // lie les boutons de la barre (le moteur est chargé par la page)
         if (window.initLecteur) window.initLecteur(null);
     }
 
-    // phase de capture : on passe avant transition.js, qui recharge la page entière
-    document.addEventListener('click', (e) => {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        const a = e.target.closest ? e.target.closest('a[href]') : null;
-        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
-        const url = new URL(a.href, location.href);
-        if (url.origin !== location.origin || !url.pathname.endsWith('.html')) return;
-        const nom = url.pathname.split('/').pop();
-        if (PAGES_EXCLUES.includes(nom)) return;
-        if (url.pathname === location.pathname && url.search === location.search) return;
-        e.preventDefault();
-        e.stopPropagation();
-        naviguer(url.href, true);
-    }, true);
-
-    window.addEventListener('popstate', () => naviguer(location.href, false));
-
-    // ----- démarrage -----
-    assurerBarre();
-    mettreActif();
-    appliquer();
-    demarrerLecteur();
-
-    // message pour Firefox et Zen : grande fenêtre au centre de l'accueil
-    const accueil = document.querySelector('main.accueil');
-    if (accueil && /Firefox/i.test(navigator.userAgent)) {
+    // message pour Firefox et Zen : seulement sur les pages avec lecteur
+    if (PAGE_AVEC_LECTEUR && /Firefox/i.test(navigator.userAgent)) {
         const fond = document.createElement('div');
         fond.className = 'avis-fond';
         fond.innerHTML =

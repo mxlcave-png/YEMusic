@@ -852,3 +852,13 @@ header {
     #spotify-partage { right: 8px; bottom: 150px; width: calc(100% - 16px); }
     #spotify-partage iframe { width: 100% !important; }
 }
+
+/* survol des cartes : rouge au lieu d'orange, comme le reste de la DA */
+.albums li:hover,
+.album-detail:hover {
+    box-shadow: 0 8px 20px rgba(232, 50, 63, 0.4) !important;
+}
+.badge-ecoute {
+    border-color: rgba(232, 50, 63, 0.6) !important;
+    color: var(--yem-accent-clair) !important;
+}
